@@ -10,6 +10,7 @@ const inspectionSchema = new mongoose.Schema(
     sellerId: { type: String, required: true },
     buyerName: { type: String, default: "Buyer" },
     date: { type: String, required: true },
+    preferredSlots: { type: [mongoose.Schema.Types.Mixed], default: [] },
     time: { type: String, required: true },
     visitors: { type: Number, min: 1, max: 4, default: 1 },
     note: { type: String, maxlength: 1000, default: "" },

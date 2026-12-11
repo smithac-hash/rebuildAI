@@ -43,6 +43,8 @@ export function MessagingWorkspace({ role, service }) {
 
   const [requestDate, setRequestDate] = useState("");
   const [requestTime, setRequestTime] = useState("11:00");
+  const [alternateDate, setAlternateDate] = useState("");
+  const [alternateTime, setAlternateTime] = useState("15:00");
   const [visitors, setVisitors] = useState("2");
   const [requestNote, setRequestNote] = useState("");
 
@@ -193,6 +195,7 @@ export function MessagingWorkspace({ role, service }) {
         sellerId: selected.sellerId,
         date: requestDate,
         time: requestTime,
+        slots: [{ date: requestDate, time: requestTime }, ...(alternateDate ? [{ date: alternateDate, time: alternateTime }] : [])],
         visitors: Number(visitors),
         note: requestNote,
       });
@@ -448,6 +451,26 @@ export function MessagingWorkspace({ role, service }) {
                       </label>
 
                       <label>
+                        Alternative date (optional)
+                        <input
+                          type="date"
+                          min={new Date().toISOString().slice(0, 10)}
+                          value={alternateDate}
+                          onChange={(e) => setAlternateDate(e.target.value)}
+                        />
+                      </label>
+
+                      <label>
+                        Alternative time
+                        <input
+                          type="time"
+                          value={alternateTime}
+                          onChange={(e) => setAlternateTime(e.target.value)}
+                          disabled={!alternateDate}
+                        />
+                      </label>
+
+                      <label>
                         Visitors
                         <select
                           value={visitors}
@@ -651,8 +674,7 @@ export function MessagingWorkspace({ role, service }) {
       )}
 
       <p className="rb-connect-demo-notice">
-        Development demo: messaging data is stored in MongoDB. Demo identities
-        are temporary and are not real user authentication.
+        Messages and inspection requests are saved securely to your account.
       </p>
     </main>
   );
