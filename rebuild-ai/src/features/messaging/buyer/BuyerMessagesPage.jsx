@@ -1,4 +1,3 @@
-import React from "react";
 import { MessagingWorkspace } from "../shared/MessagingWorkspace";
 import { demoMessagingService } from "../shared/messagingService";
 

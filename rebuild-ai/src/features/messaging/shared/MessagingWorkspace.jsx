@@ -1,5 +1,5 @@
 
-import React, {
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -101,11 +101,13 @@ export function MessagingWorkspace({ role, service }) {
   }, [selectedId, role, service]);
 
   useEffect(() => {
-    refresh();
+    const id = setTimeout(() => { refresh(); }, 0);
+    return () => clearTimeout(id);
   }, [refresh]);
 
   useEffect(() => {
-    loadMessages();
+    const id = setTimeout(() => { loadMessages(); }, 0);
+    return () => clearTimeout(id);
   }, [loadMessages]);
 
   // Connect to live message and inspection updates.
