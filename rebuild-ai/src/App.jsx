@@ -20,8 +20,10 @@ function App() {
   const [category, setCategory] = useState('All')
   const [showAdd, setShowAdd] = useState(false)
   const [newItem, setNewItem] = useState({ name: '', category: 'Bricks', quantity: '', price: '', location: 'Bengaluru' })
-  const [image, setImage] = useState(null)
+  const [image, setImage] = useState(null) // preview URL
+  const [imageFile, setImageFile] = useState(null) // original file sent to backend
   const [assessment, setAssessment] = useState(null)
+  const [assessmentLoading, setAssessmentLoading] = useState(false)
   const [notice, setNotice] = useState('')
 
   const filtered = useMemo(() => materials.filter(m =>
@@ -39,10 +41,37 @@ function App() {
     setActive('My Listings')
     notify('Your material listing was added as a draft.')
   }
-  const runAssessment = () => {
-    if (!image) { notify('Upload a material image first.'); return }
-    // Demo-only placeholder. Replace this with the YOLO assessment API call.
-    setAssessment({ grade: 'B', score: 82, label: 'Reusable – good condition', note: 'Demo result only. Connect your Python YOLO/quality-assessment API for real predictions.' })
+  const runAssessment = async () => {
+    if (!imageFile) {
+      notify('Upload a material image first.')
+      return
+    }
+
+    setAssessmentLoading(true)
+    setAssessment(null)
+
+    try {
+      const formData = new FormData()
+      formData.append('image', imageFile)
+
+      const response = await fetch('http://localhost:5000/api/assess', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'AI assessment failed.')
+      }
+
+      setAssessment(data.assessment)
+    } catch (error) {
+      console.error('AI assessment error:', error)
+      notify(error.message || 'Could not connect to the AI server.')
+    } finally {
+      setAssessmentLoading(false)
+    }
   }
 
   return <div className="app-shell">
@@ -58,7 +87,7 @@ function App() {
         {active === 'Overview' && <Overview role={role} materials={materials} onNavigate={setActive} onAdd={() => setShowAdd(true)} />}
         {active === 'Marketplace' && <Marketplace materials={filtered} query={query} setQuery={setQuery} category={category} setCategory={setCategory} onBuy={() => notify('Order request saved (demo).')} />}
         {active === 'My Listings' && <Listings materials={materials.filter(m => m.seller === 'You' || role === 'Seller')} onAdd={() => setShowAdd(true)} />}
-        {active === 'AI Assessment' && <Assessment image={image} setImage={setImage} result={assessment} onRun={runAssessment} />}
+        {active === 'AI Assessment' && <Assessment image={image} setImage={setImage} setImageFile={setImageFile} result={assessment} onRun={runAssessment} loading={assessmentLoading} />}
         {active === 'Nearby Materials' && <Nearby materials={materials} onBrowse={() => setActive('Marketplace')} />}
         {active === 'Orders' && <Orders />}
         {active === 'Profile' && <Profile role={role} notify={notify} />}
@@ -91,7 +120,131 @@ function Stat({icon,label,value,change,tone}) { return <div className="stat-card
 function MaterialTable({materials}) { return <div className="table-scroll"><table><thead><tr><th>MATERIAL</th><th>CONDITION</th><th>QUANTITY</th><th>PRICE</th><th>STATUS</th></tr></thead><tbody>{materials.map(m=><tr key={m.id}><td><div className="material-cell"><span className="material-emoji">{m.image}</span><span><b>{m.name}</b><small>{m.location}</small></span></div></td><td><span className="condition">{m.condition}</span></td><td>{m.quantity}</td><td><b>{money(m.price)}</b></td><td><span className={`status ${m.status==='Draft'?'pending':''}`}>{m.status}</span></td></tr>)}</tbody></table></div> }
 function Marketplace({materials,query,setQuery,category,setCategory,onBuy}) { return <><PageHeading eyebrow="DISCOVER & REUSE" title="Material marketplace" subtitle="Find quality-checked materials and give them a second life."/><div className="filters"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="⌕  Search materials or location..."/><select value={category} onChange={e=>setCategory(e.target.value)}>{['All','Bricks','Wood','Metal','Concrete'].map(c=><option>{c}</option>)}</select><span>{materials.length} materials found</span></div><div className="material-grid">{materials.map(m=><article className="material-card" key={m.id}><div className="material-visual"><span>{m.image}</span><label>{m.condition}</label></div><div className="material-card-body"><small className="category-label">{m.category}</small><h3>{m.name}</h3><p>⌖ {m.location}</p><div className="material-meta"><span>{m.quantity}</span><b>{money(m.price)} <small>/ unit*</small></b></div><div className="card-bottom"><span className="ai-score">✧ AI score: {m.score ?? 'Pending'}</span><button className="btn-primary compact" onClick={onBuy}>Enquire</button></div></div></article>)}</div>{materials.length===0&&<div className="empty-state">No materials match your search.</div>}<p className="footnote">*Prices and units are sample data for the prototype.</p></> }
 function Listings({materials,onAdd}) { return <><PageHeading eyebrow="SELLER CENTRE" title="My material listings" subtitle="Manage your reusable construction and demolition materials." action={<button className="btn-primary" onClick={onAdd}>+ Add material</button>}/><div className="stats-grid three"><Stat icon="▣" label="Total listings" value={materials.length} change="Across categories" tone="green"/><Stat icon="◷" label="Pending review" value="2" change="Needs attention" tone="orange"/><Stat icon="✓" label="Published" value="10" change="Visible to buyers" tone="blue"/></div><section className="panel table-panel"><div className="panel-head"><div><h3>All listings</h3><p>Manage your inventory</p></div></div><MaterialTable materials={materials}/></section></> }
-function Assessment({image,setImage,result,onRun}) { return <><PageHeading eyebrow="INTELLIGENT QUALITY CHECK" title="AI material assessment" subtitle="Upload clear material images to evaluate visible condition and reuse potential."/><div className="assessment-layout"><section className="panel upload-panel"><div className="panel-head"><div><h3>Upload material image</h3><p>Use a well-lit image with the material clearly visible.</p></div><span className="step-tag">STEP 01</span></div><label className="upload-zone">{image?<img src={image} alt="Material preview"/>:<><div className="upload-symbol">↑</div><b>Drop your image here or browse</b><small>PNG, JPG or WEBP · Maximum 10 MB</small></>}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f){if(f.size>10*1024*1024){alert('Please select an image under 10 MB.');return}setImage(URL.createObjectURL(f))}}}/></label><div className="assessment-tips"><b>For best results</b><span>✓ Capture the full material surface</span><span>✓ Avoid blurry or dark photographs</span><span>✓ Include visible cracks or damage</span></div><button className="btn-primary full-btn" onClick={onRun}>✧ Assess material quality</button></section><section className="panel result-panel"><div className="panel-head"><div><h3>Assessment result</h3><p>AI-generated material insights</p></div><span className="step-tag">STEP 02</span></div>{result?<div className="result-content"><div className="grade-circle">{result.grade}<small>GRADE</small></div><h2>{result.label}</h2><div className="score-line"><span>Condition score</span><b>{result.score}/100</b></div><div className="score-track"><i style={{width:`${result.score}%`}}/></div><div className="result-note">{result.note}</div><div className="result-disclaimer">This is a demonstration result, not a real AI prediction or structural safety certificate.</div></div>:<div className="result-empty"><div>✧</div><b>Your assessment will appear here</b><p>Upload a material image and start the quality check to see the result.</p></div>}</section></div></> }
+function Assessment({ image, setImage, setImageFile, result, onRun, loading }) {
+  const handleImageChange = event => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(file.type)) {
+      alert('Please upload a JPG, PNG or WEBP image.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Please select an image under 5 MB.')
+      event.target.value = ''
+      return
+    }
+
+    setImageFile(file)
+    setImage(URL.createObjectURL(file))
+  }
+
+  return <>
+    <PageHeading
+      eyebrow="INTELLIGENT QUALITY CHECK"
+      title="AI material assessment"
+      subtitle="Upload a clear material image to identify it and assess its visible condition."
+    />
+    <div className="assessment-layout">
+      <section className="panel upload-panel">
+        <div className="panel-head">
+          <div>
+            <h3>Upload material image</h3>
+            <p>Use a well-lit image with the material clearly visible.</p>
+          </div>
+          <span className="step-tag">STEP 01</span>
+        </div>
+
+        <label className="upload-zone">
+          {image ? (
+            <img src={image} alt="Uploaded material preview" />
+          ) : (
+            <>
+              <div className="upload-symbol">↑</div>
+              <b>Drop your image here or browse</b>
+              <small>PNG, JPG or WEBP · Maximum 5 MB</small>
+            </>
+          )}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={handleImageChange}
+          />
+        </label>
+
+        <div className="assessment-tips">
+          <b>For best results</b>
+          <span>✓ Capture the full material surface</span>
+          <span>✓ Avoid blurry or dark photographs</span>
+          <span>✓ Include visible cracks or damage</span>
+        </div>
+
+        <button
+          className="btn-primary full-btn"
+          onClick={onRun}
+          disabled={loading || !image}
+        >
+          {loading ? 'Analysing image...' : '✧ Assess material quality'}
+        </button>
+      </section>
+
+      <section className="panel result-panel">
+        <div className="panel-head">
+          <div>
+            <h3>Assessment result</h3>
+            <p>AI-generated preliminary visual assessment</p>
+          </div>
+          <span className="step-tag">STEP 02</span>
+        </div>
+
+        {loading ? (
+          <div className="result-empty">
+            <div>✧</div>
+            <b>Analysing your material image...</b>
+            <p>Please wait while the AI reviews the visible material and condition.</p>
+          </div>
+        ) : result ? (
+          <div className="result-content">
+            <h2>{result.material || 'Material not confidently identified'}</h2>
+            <div className="score-line">
+              <span>Visible condition</span>
+              <b>{result.visibleCondition || 'Uncertain'}</b>
+            </div>
+
+            <div className="result-note">
+              <b>Visible defects</b>
+              <p>{Array.isArray(result.visibleDefects) && result.visibleDefects.length
+                ? result.visibleDefects.join(', ')
+                : 'No obvious defects identified in the image.'}</p>
+
+              <b>Reuse suggestion</b>
+              <p>{result.reuseRecommendation || 'Further assessment recommended.'}</p>
+
+              <b>Summary</b>
+              <p>{result.summary || 'No additional summary available.'}</p>
+            </div>
+
+            <div className="result-disclaimer">
+              {result.inspectionRequired
+                ? 'Physical site inspection recommended.'
+                : 'This is only a preliminary visual assessment.'}
+              {' '}AI cannot verify structural strength or hidden defects. Do not treat this result as a safety certificate.
+            </div>
+          </div>
+        ) : (
+          <div className="result-empty">
+            <div>✧</div>
+            <b>Your assessment will appear here</b>
+            <p>Upload a material image and start the quality check to see the result.</p>
+          </div>
+        )}
+      </section>
+    </div>
+  </>
+}
 function Nearby({materials,onBrowse}) { return <><PageHeading eyebrow="LOCATION DISCOVERY" title="Materials near you" subtitle="Explore reusable construction materials available around your area." action={<button className="btn-primary" onClick={onBrowse}>Browse all materials</button>}/><div className="map-placeholder"><div className="map-grid"/><div className="map-center"><span>⌖</span><b>Map integration area</b><small>Connect browser geolocation and a map provider to show live nearby listings.</small></div>{['top:25%;left:24%','top:54%;left:65%','top:32%;left:76%','top:70%;left:35%'].map((p,i)=><div className="map-pin" style={Object.fromEntries(p.split(';').map(x=>x.split(':')))} key={i}>♧</div>)}</div><section className="panel table-panel"><div className="panel-head"><div><h3>Nearby material suppliers</h3><p>Sample locations in Bengaluru</p></div></div><MaterialTable materials={materials}/></section></> }
 function Orders() { return <><PageHeading eyebrow="TRANSACTIONS" title="Orders & enquiries" subtitle="Track purchase requests and seller responses."/><div className="stats-grid three"><Stat icon="◷" label="Pending" value="3" change="Awaiting response" tone="orange"/><Stat icon="✓" label="Confirmed" value="5" change="Ready to proceed" tone="green"/><Stat icon="⇄" label="Completed" value="12" change="All time" tone="blue"/></div><section className="panel table-panel"><div className="panel-head"><div><h3>Recent orders</h3><p>Demo transaction records</p></div></div><div className="table-scroll"><table><thead><tr><th>ORDER ID</th><th>MATERIAL</th><th>DATE</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody>{[['RB-1024','Reclaimed bricks','11 Dec 2026','₹15,000','Pending'],['RB-1023','Salvaged teak wood','10 Dec 2026','₹8,500','Confirmed'],['RB-1022','Steel bars','08 Dec 2026','₹21,600','Completed']].map(r=><tr>{r.map((c,i)=><td>{i===4?<span className="status">{c}</span>:c}</td>)}</tr>)}</tbody></table></div></section></> }
 function Profile({role,notify}) { return <><PageHeading eyebrow="ACCOUNT SETTINGS" title="Your profile" subtitle="Manage your ReBuild AI account information."/><section className="panel profile-panel"><div className="profile-cover"/><div className="profile-main"><div className="avatar profile-avatar">{role==='Seller'?'ST':'BY'}</div><div><h2>Sample {role}</h2><p>{role} account · Bengaluru, India</p></div><button className="btn-light" onClick={()=>notify('Profile editing will be connected to the backend.')}>Edit profile</button></div><div className="profile-fields"><div><small>FULL NAME</small><b>Sample {role}</b></div><div><small>EMAIL ADDRESS</small><b>demo@rebuildai.in</b></div><div><small>ACCOUNT TYPE</small><b>{role}</b></div><div><small>LOCATION</small><b>Bengaluru, Karnataka</b></div></div></section></> }
