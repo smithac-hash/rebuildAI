@@ -6,6 +6,11 @@ const schema = new mongoose.Schema({
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['buyer', 'seller'], required: true },
   location: { type: String, default: '' },
+  gpsLocation: {
+    lat: { type: Number, default: null },
+    lng: { type: Number, default: null },
+    label: { type: String, default: '' }
+  },
   businessName: { type: String, default: '', trim: true, maxlength: 150 },
   businessType: { type: String, default: '' },
   gstVerified: { type: Boolean, default: false },

@@ -35,3 +35,62 @@
 .gst-verification-option .checkbox-label input{width:17px;height:17px;margin:0;accent-color:#2563eb}
 .gst-verification-option>label:not(.checkbox-label){display:block;margin-top:14px}
 .gst-verification-option small{display:block;margin-top:6px;color:#64748b}
+
+/* Demo payment modal & buyer GPS recommendation controls */
+.buy-now-wrap{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.payment-message{font-size:10px;color:#176b36;font-weight:600}
+.demo-pay-modal{width:min(540px,100%)}
+.demo-pay-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border-radius:10px;background:#f4f8f5;border:1px solid #dce8de;margin-bottom:12px}
+.demo-pay-summary b{display:block;font-size:13px;color:#1d3326}
+.demo-pay-summary small{display:block;font-size:11px;color:#68776d;margin-top:3px}
+.demo-pay-summary strong{font:800 20px Manrope;color:#246a43;white-space:nowrap}
+.demo-pay-banner{font-size:11px;line-height:1.5;background:#eef5ff;color:#1e40af;border:1px solid #cfe0fc;padding:10px 12px;border-radius:8px;margin-bottom:14px}
+.demo-pay-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.demo-pay-tabs button{border:1px solid #dce5dd;background:#fff;border-radius:8px;padding:9px;font-size:11px;font-weight:700;color:#42564a}
+.demo-pay-tabs button.active{background:#246a43;color:#fff;border-color:#246a43}
+.demo-pay-fields{display:grid;gap:10px;margin-bottom:10px}
+.demo-chip-row{display:flex;flex-wrap:wrap;gap:7px}
+.demo-chip{border:1px solid #d5e2d7;background:#f7faf7;border-radius:999px;padding:6px 11px;font-size:10px;font-weight:600;color:#2f523c}
+.demo-chip.selected{background:#e2f5e8;border-color:#246a43;color:#176b36}
+.demo-card-preview{background:linear-gradient(120deg,#153c2b,#2b6a48);color:#fff;border-radius:12px;padding:16px;display:grid;gap:14px}
+.demo-card-preview small{display:block;font-size:9px;letter-spacing:1px;color:#b8dec4;margin-bottom:3px}
+.demo-card-preview b{font-size:14px;letter-spacing:.6px}
+.demo-card-row{display:flex;justify-content:space-between;gap:10px}
+
+.gps-panel{margin-bottom:16px;border:1px solid #d7e7da;background:#fbfdfb}
+.gps-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.gps-panel-head h3{margin:4px 0;font:700 15px Manrope;color:#1d3326}
+.gps-panel-head p{margin:0;font-size:11px;color:#68776d}
+.gps-actions-row{display:flex;gap:8px;flex-wrap:wrap}
+.gps-controls-row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.gps-controls-row label{display:grid;gap:5px;font-size:11px;font-weight:600;color:#42564a}
+.gps-controls-row select{padding:9px 10px;border:1px solid #dce5dd;border-radius:8px;background:#fff}
+.gps-toggle{display:flex!important;align-items:center;gap:8px;padding-bottom:8px;cursor:pointer}
+.gps-toggle input{width:16px;height:16px;accent-color:#246a43}
+.gps-custom-form{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;margin-top:12px}
+.gps-custom-form input{padding:9px 10px;border:1px solid #dce5dd;border-radius:8px;font-size:11px}
+
+.recommended-strip{margin-bottom:18px;background:linear-gradient(180deg,#f3faf5,#ffffff);border:1px solid #cde4d2}
+.recommended-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.recommended-card{background:#fff;border:1px solid #dcebe0;border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:7px}
+.recommended-card h4{margin:0;font:700 13px Manrope;color:#1d3326}
+.recommended-card p{margin:0;font-size:11px;color:#627268}
+.rec-badge-row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.rec-rank{background:#246a43;color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:999px}
+.gps-pill{background:#eef5ff;color:#1d4ed8;font-size:9px;font-weight:700;padding:3px 8px;border-radius:999px}
+.card-distance-badge{position:absolute;bottom:10px;left:10px;background:#ffffffeb;color:#1e40af;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:700}
+.rec-reasons{display:flex;flex-wrap:wrap;gap:5px}
+.rec-reasons span{background:#edf7ef;color:#246a43;font-size:9px;font-weight:600;padding:3px 7px;border-radius:999px}
+.compact-reasons{margin:6px 0}
+.rec-actions{margin-top:auto;padding-top:6px;display:flex;justify-content:flex-end}
+.seller-paid-alert{background:#ecfdf3;border:1px solid #bce8cb;color:#176b36;font-size:12px;margin-bottom:14px}
+.classify-bar{margin-bottom:18px;display:grid;gap:14px}
+.category-pills{display:flex;flex-wrap:wrap;gap:8px}
+.cat-pill{border:1px solid #dce5dd;background:#fff;color:#354a3d;border-radius:999px;padding:7px 13px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.cat-pill span{background:#edf4ef;color:#246a43;padding:2px 7px;border-radius:999px;font-size:10px}
+.cat-pill.active{background:#246a43;color:#fff;border-color:#246a43}
+.cat-pill.active span{background:#ffffff2e;color:#fff}
+.price-filter-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.price-filter-row label{display:grid;gap:5px;font-size:11px;font-weight:600;color:#42564a;min-width:170px}
+.price-filter-row input,.price-filter-row select{padding:9px 10px;border:1px solid #dce5dd;border-radius:8px;background:#fff;font-size:11px}
+@media(max-width:900px){.gps-controls-row,.recommended-grid,.gps-custom-form{grid-template-columns:1fr}}

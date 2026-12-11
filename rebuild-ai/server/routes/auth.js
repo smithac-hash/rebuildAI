@@ -17,7 +17,11 @@ const kycUpload = multer({
 });
 const safe = u => ({
   id: String(u._id), name: u.name, email: u.email, role: u.role,
-  location: u.location || '', businessName: u.businessName || '',
+  location: u.location || '',
+  gpsLocation: (u.gpsLocation && Number.isFinite(u.gpsLocation.lat) && Number.isFinite(u.gpsLocation.lng))
+    ? { lat: u.gpsLocation.lat, lng: u.gpsLocation.lng, label: u.gpsLocation.label || '' }
+    : null,
+  businessName: u.businessName || '',
   businessType: u.businessType || '', gstVerified: u.gstVerified === true,
   kycVerified: u.kycVerified === true
 });
@@ -162,6 +166,26 @@ r.get('/me', requireAuth, async (req, res, next) => {
     const u = await User.findById(req.user.id);
     if (!u) return res.status(401).json({ error: 'Account not found.' });
     res.json(safe(u));
+  } catch (e) { next(e); }
+});
+r.patch('/gps', requireAuth, async (req, res, next) => {
+  try {
+    const u = await User.findById(req.user.id);
+    if (!u) return res.status(404).json({ error: 'Account not found.' });
+    const { lat, lng, label = '' } = req.body || {};
+    if (lat === null || lng === null || lat === undefined || lng === undefined) {
+      u.gpsLocation = { lat: null, lng: null, label: '' };
+    } else {
+      const parsedLat = Number(lat);
+      const parsedLng = Number(lng);
+      if (!Number.isFinite(parsedLat) || !Number.isFinite(parsedLng) || parsedLat < -90 || parsedLat > 90 || parsedLng < -180 || parsedLng > 180) {
+        return res.status(400).json({ error: 'Provide valid latitude (-90 to 90) and longitude (-180 to 180).' });
+      }
+      u.gpsLocation = { lat: parsedLat, lng: parsedLng, label: String(label || '').trim().slice(0, 120) };
+      if (!u.location && u.gpsLocation.label) u.location = u.gpsLocation.label;
+    }
+    await u.save();
+    res.json({ user: safe(u) });
   } catch (e) { next(e); }
 });
 export default r;
