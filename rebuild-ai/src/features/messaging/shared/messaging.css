@@ -1,0 +1,98 @@
+.rb-connect-shell {
+  --rb-green: #16834a;
+  --rb-ink: #18231d;
+  --rb-muted: #6b786f;
+  --rb-border: #e3eae5;
+  color: var(--rb-ink);
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 26px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+.rb-connect-shell * { box-sizing: border-box; }
+.rb-connect-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; margin-bottom:22px; }
+.rb-connect-eyebrow { color:var(--rb-green); font-size:11px; font-weight:800; letter-spacing:.12em; margin-bottom:7px; }
+.rb-connect-heading h1 { margin:0; font-size:clamp(24px,3vw,32px); letter-spacing:-.04em; }
+.rb-connect-heading p { margin:7px 0 0; color:var(--rb-muted); font-size:14px; }
+.rb-connect-role,.rb-connect-tag { border:1px solid var(--rb-border); border-radius:999px; padding:8px 12px; color:var(--rb-green); background:#f5faf6; font-size:12px; font-weight:700; white-space:nowrap; }
+.rb-connect-error { padding:11px 14px; border:1px solid #f2b8b8; background:#fff4f4; color:#9c2525; border-radius:10px; margin-bottom:14px; }
+.rb-connect-tabs { display:flex; gap:8px; border-bottom:1px solid var(--rb-border); margin-bottom:18px; }
+.rb-connect-tabs button { border:0; background:transparent; color:var(--rb-muted); padding:11px 14px; font:inherit; cursor:pointer; border-bottom:2px solid transparent; }
+.rb-connect-tabs button.active { color:var(--rb-green); border-bottom-color:var(--rb-green); font-weight:750; }
+.rb-connect-tabs span { display:inline-flex; margin-left:5px; background:#edf4ef; padding:1px 7px; border-radius:20px; font-size:11px; }
+.rb-connect-layout { display:grid; grid-template-columns:minmax(230px,320px) minmax(0,1fr); min-height:620px; border:1px solid var(--rb-border); border-radius:16px; overflow:hidden; background:white; }
+.rb-connect-inbox { border-right:1px solid var(--rb-border); padding:16px 10px; }
+.rb-connect-panel-title { display:flex; justify-content:space-between; align-items:center; padding:0 10px 13px; }
+.rb-connect-panel-title h2 { font-size:16px; margin:0; }
+.rb-connect-panel-title span { color:var(--rb-muted); font-size:12px; }
+.rb-connect-conversation { width:100%; display:flex; gap:10px; align-items:center; text-align:left; border:0; border-radius:11px; padding:11px 9px; background:transparent; cursor:pointer; color:inherit; }
+.rb-connect-conversation:hover,.rb-connect-conversation.selected { background:#f0f7f2; }
+.rb-connect-avatar { width:38px; height:38px; flex:0 0 38px; border-radius:50%; background:#e3f2e8; color:var(--rb-green); display:grid; place-items:center; font-weight:800; }
+.rb-connect-conversation-copy { min-width:0; flex:1; display:grid; gap:3px; }
+.rb-connect-conversation-copy strong { font-size:13px; }
+.rb-connect-conversation-copy small { color:var(--rb-muted); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rb-connect-preview { max-width:190px; }
+.rb-connect-dot { width:7px; height:7px; border-radius:50%; background:#c8d5cc; }
+.rb-connect-chat { min-width:0; display:flex; flex-direction:column; }
+.rb-connect-chat-header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:17px 20px; border-bottom:1px solid var(--rb-border); }
+.rb-connect-chat-header h2 { margin:0; font-size:16px; }
+.rb-connect-chat-header p { margin:4px 0 0; color:var(--rb-muted); font-size:12px; }
+.rb-connect-material-strip { display:flex; align-items:center; gap:10px; padding:11px 20px; background:#f8fbf9; border-bottom:1px solid var(--rb-border); }
+.rb-connect-material-icon { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; background:#e6f2e9; color:var(--rb-green); font-size:20px; }
+.rb-connect-material-strip span:last-child { display:grid; gap:3px; }
+.rb-connect-material-strip strong { font-size:12px; }
+.rb-connect-material-strip small { color:var(--rb-muted); font-size:11px; }
+.rb-connect-message-list { flex:1; min-height:180px; max-height:360px; overflow:auto; padding:20px; display:flex; flex-direction:column; gap:12px; background:#fcfdfc; }
+.rb-connect-message-row { display:flex; justify-content:flex-start; }
+.rb-connect-message-row.mine { justify-content:flex-end; }
+.rb-connect-bubble { max-width:min(78%,520px); padding:10px 13px; background:#eef2ef; border-radius:13px 13px 13px 4px; }
+.rb-connect-message-row.mine .rb-connect-bubble { background:#e1f3e7; border-radius:13px 13px 4px 13px; }
+.rb-connect-bubble p { margin:0; font-size:13px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.rb-connect-bubble time { display:block; margin-top:5px; font-size:10px; color:var(--rb-muted); }
+.rb-connect-composer { display:flex; gap:8px; padding:13px 16px; border-top:1px solid var(--rb-border); }
+.rb-connect-composer input { flex:1; min-width:0; border:1px solid var(--rb-border); border-radius:10px; padding:11px 12px; font:inherit; font-size:13px; }
+.rb-connect-shell button { font:inherit; }
+.rb-connect-composer button,.rb-connect-request button,.rb-connect-actions button,.rb-connect-propose-form button { border:0; border-radius:9px; padding:10px 15px; background:var(--rb-green); color:white; font-weight:700; cursor:pointer; font-size:12px; }
+.rb-connect-shell button:disabled { opacity:.5; cursor:not-allowed; }
+.rb-connect-request { margin:0 16px 16px; padding:14px; border:1px solid var(--rb-border); border-radius:12px; display:grid; gap:11px; }
+.rb-connect-request strong { font-size:13px; }
+.rb-connect-request p { margin:4px 0 0; color:var(--rb-muted); font-size:11px; }
+.rb-connect-form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.rb-connect-form-grid label,.rb-connect-propose-form label { display:grid; gap:5px; color:var(--rb-muted); font-size:11px; font-weight:650; }
+.rb-connect-form-grid input,.rb-connect-form-grid select,.rb-connect-request textarea,.rb-connect-propose-form input { width:100%; border:1px solid var(--rb-border); border-radius:8px; padding:9px; font:inherit; font-size:12px; color:var(--rb-ink); background:white; }
+.rb-connect-request textarea { resize:vertical; }
+.rb-connect-inspection-list { display:grid; gap:12px; }
+.rb-connect-inspection-card { border:1px solid var(--rb-border); border-radius:13px; padding:17px; background:white; }
+.rb-connect-inspection-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.rb-connect-inspection-top h3 { margin:0; font-size:15px; }
+.rb-connect-inspection-top p { margin:5px 0 0; color:var(--rb-muted); font-size:12px; }
+.rb-connect-status { border-radius:999px; padding:6px 10px; background:#fff5dc; color:#8a5b00; font-size:11px; font-weight:750; white-space:nowrap; }
+.rb-connect-status.accepted,.rb-connect-status.confirmed { background:#e4f5e9; color:#16733d; }
+.rb-connect-status.declined,.rb-connect-status.cancelled { background:#fdeaea; color:#a32d2d; }
+.rb-connect-status.proposed { background:#e9efff; color:#3659a7; }
+.rb-connect-inspection-meta { display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; color:var(--rb-muted); font-size:12px; }
+.rb-connect-note,.rb-connect-proposed { color:#526057; font-size:12px; margin:12px 0 0; }
+.rb-connect-proposed { color:#3659a7; font-weight:700; }
+.rb-connect-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.rb-connect-actions button.secondary { background:#edf3ef; color:#365243; }
+.rb-connect-actions button.danger { background:#fff0f0; color:#a32d2d; }
+.rb-connect-propose-form { width:100%; display:flex; flex-wrap:wrap; align-items:end; gap:10px; padding:12px; background:#f8fbf9; border-radius:10px; }
+.rb-connect-propose-form label { min-width:150px; }
+.rb-connect-muted { color:var(--rb-muted); font-size:13px; padding:10px; }
+.rb-connect-empty { margin:auto; text-align:center; padding:35px; color:var(--rb-muted); }
+.rb-connect-empty h2 { color:var(--rb-ink); }
+.rb-connect-demo-notice { color:#8a6a2a; font-size:11px; margin:12px 2px 0; }
+@media (max-width:800px) {
+  .rb-connect-shell { padding:14px; }
+  .rb-connect-layout { grid-template-columns:1fr; }
+  .rb-connect-inbox { border-right:0; border-bottom:1px solid var(--rb-border); max-height:260px; overflow:auto; }
+  .rb-connect-chat { min-height:540px; }
+}
+@media (max-width:520px) {
+  .rb-connect-heading { flex-direction:column; }
+  .rb-connect-form-grid { grid-template-columns:1fr; }
+  .rb-connect-chat-header { align-items:flex-start; flex-direction:column; }
+  .rb-connect-bubble { max-width:90%; }
+}

@@ -1,17 +1,72 @@
+
 import express from "express";
+import { createServer } from "http";
+import { Server } from "socket.io";
+import { connectDB } from "./db.js";
+import { seedDemoData } from "./seedDemoData.js";
+import messagingRouter from "./routes/messaging.js";
 import cors from "cors";
 import dotenv from "dotenv";
 import multer from "multer";
 import { GoogleGenAI } from "@google/genai";
+import Conversation from "./models/Conversation.js";
 
 dotenv.config();
 
 const app = express();
+const httpServer = createServer(app);
 const PORT = process.env.PORT || 5000;
 
-app.use(cors({
-  origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
-}));
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5176",
+  process.env.FRONTEND_ORIGIN,
+].filter(Boolean);
+
+const corsOptions = {
+  origin: allowedOrigins,
+};
+
+app.use(cors(corsOptions));
+app.use(express.json({ limit: "1mb" }));
+
+const io = new Server(httpServer, {
+  cors: corsOptions,
+});
+
+app.set("io", io);
+
+io.on("connection", (socket) => {
+  const role = socket.handshake.auth?.role;
+
+  if (
+    process.env.NODE_ENV === "production" ||
+    process.env.DEMO_AUTH_ENABLED !== "true" ||
+    !["buyer", "seller"].includes(role)
+  ) {
+    socket.disconnect(true);
+    return;
+  }
+
+  socket.on("conversation:join", async (conversationId) => {
+    try {
+      const conversation = await Conversation.findById(conversationId);
+      const userId = role === "buyer" ? "buyer-demo" : "seller-demo";
+
+      const allowed = conversation && (
+        role === "buyer"
+          ? conversation.buyerId === userId
+          : conversation.sellerId === userId
+      );
+
+      if (allowed) {
+        socket.join(`conversation:${conversationId}`);
+      }
+    } catch (error) {
+      console.error("Socket join error:", error.message);
+    }
+  });
+});
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -31,6 +86,8 @@ const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "ReBuild AI assessment API" });
 });
+
+app.use("/api/messaging", messagingRouter);
 
 app.post("/api/assess", upload.single("image"), async (req, res) => {
   try {
@@ -84,6 +141,7 @@ Rules:
     });
 
     const responseText = response.text?.trim();
+
     if (!responseText) {
       throw new Error("The AI returned an empty response.");
     }
@@ -111,7 +169,6 @@ Rules:
   }
 });
 
-// Multer and other request errors
 app.use((error, _req, res, _next) => {
   console.error("Server error:", error);
   res.status(400).json({
@@ -119,6 +176,18 @@ app.use((error, _req, res, _next) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`ReBuild AI backend running at http://localhost:${PORT}`);
-});
+async function startServer() {
+  try {
+    await connectDB();
+    await seedDemoData();
+
+    httpServer.listen(PORT, () => {
+      console.log(`ReBuild AI backend running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error);
+    process.exit(1);
+  }
+}
+
+startServer();

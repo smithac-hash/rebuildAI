@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import './App.css'
+import { BuyerMessagesPage } from './features/messaging'
+import { SellerMessagesPage } from './features/messaging'
 
 const initialMaterials = [
   { id: 1, name: 'Reclaimed Red Bricks', category: 'Bricks', condition: 'Good', quantity: '2,500 pieces', price: 6, location: 'Whitefield, Bengaluru', seller: 'GreenBuild Traders', image: '🧱', score: 91, status: 'Available' },
@@ -78,7 +80,29 @@ function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">R</div><div><strong>ReBuild<span>AI</span></strong><small>REUSE. REBUILD. REIMAGINE.</small></div></div>
       <div className="workspace-label">WORKSPACE</div>
-      <nav>{nav.map(([name, icon]) => <button key={name} className={`nav-link ${active === name ? 'active' : ''}`} onClick={() => setActive(name)}><span className="nav-icon">{icon}</span>{name}{name === 'Orders' && <i className="nav-count">3</i>}</button>)}</nav>
+      <nav>
+  {nav.map(([name, icon]) => (
+    <button
+      key={name}
+      className={`nav-link ${active === name ? 'active' : ''}`}
+      onClick={() => setActive(name)}
+    >
+      <span className="nav-icon">{icon}</span>
+      {name}
+      {name === 'Orders' && <i className="nav-count">3</i>}
+    </button>
+  ))}
+
+  {(role === 'Buyer' || role === 'Seller') && (
+    <button
+      className={`nav-link ${active === 'Messages' ? 'active' : ''}`}
+      onClick={() => setActive('Messages')}
+    >
+      <span className="nav-icon">✉</span>
+      Messages
+    </button>
+  )}
+</nav>
       <div className="sidebar-bottom"><div className="help-card"><div className="help-icon">✦</div><b>Building a circular future</b><p>Give construction materials a second life.</p><button onClick={() => notify('Help centre will be connected soon.')}>Explore guide ↗</button></div><div className="user-mini"><div className="avatar">{role === 'Seller' ? 'ST' : 'BY'}</div><div><b>{role === 'Seller' ? 'Sample Seller' : 'Sample Buyer'}</b><small>{role} account</small></div><button className="more-btn" onClick={() => setActive('Profile')}>•••</button></div></div>
     </aside>
     <main className="main-area">
@@ -91,6 +115,8 @@ function App() {
         {active === 'Nearby Materials' && <Nearby materials={materials} onBrowse={() => setActive('Marketplace')} />}
         {active === 'Orders' && <Orders />}
         {active === 'Profile' && <Profile role={role} notify={notify} />}
+        {active === 'Messages' && role === 'Buyer' && <BuyerMessagesPage />}
+        {active === 'Messages' && role === 'Seller' && <SellerMessagesPage />}
       </div>
     </main>
     {showAdd && <div className="modal-backdrop" onClick={() => setShowAdd(false)}><form className="modal" onSubmit={addListing} onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">SELL MATERIALS</span><h2>Add a material listing</h2></div><button type="button" className="close-btn" onClick={() => setShowAdd(false)}>×</button></div><label>Material name<input required value={newItem.name} onChange={e => setNewItem({...newItem, name:e.target.value})} placeholder="e.g. Reclaimed bricks" /></label><div className="form-row"><label>Category<select value={newItem.category} onChange={e => setNewItem({...newItem, category:e.target.value})}><option>Bricks</option><option>Wood</option><option>Metal</option><option>Concrete</option><option>Tiles</option><option>Doors & Windows</option></select></label><label>Quantity<input required value={newItem.quantity} onChange={e => setNewItem({...newItem, quantity:e.target.value})} placeholder="e.g. 500 pieces" /></label></div><div className="form-row"><label>Price (₹)<input required type="number" min="1" value={newItem.price} onChange={e => setNewItem({...newItem, price:e.target.value})} placeholder="Enter price" /></label><label>Location<input value={newItem.location} onChange={e => setNewItem({...newItem, location:e.target.value})} /></label></div><div className="modal-actions"><button type="button" className="btn-light" onClick={() => setShowAdd(false)}>Cancel</button><button className="btn-primary">Save listing</button></div></form></div>}
